@@ -2,7 +2,7 @@ import {questions,topics,matches,optionsFor} from './questions.js'
 import {modes,targets,config,lengthFor,topicName,timeName,makeDeck,points,predictions} from './rules.js'
 import {icon,decorations} from './icons.js'
 import {attachInk} from './ink.js'
-import {plan,illustration,animate} from './painter.js'
+import {plan,illustration,animate,byShape} from './painter.js'
 import {loadBrain,pixels} from './brain.js'
 
 const $=sel=>document.querySelector(sel)
@@ -23,10 +23,16 @@ function save(){
   try {localStorage.setItem(storageKey,JSON.stringify({prefs,records,levels}))}
   catch {notice('浏览器未允许存储，本局记录仅保留在当前页面')}
 }
-let game,round,brain,pending,audio,toastTimer,draft,afterClose,starting=false
+let game,round,brain,pending,audio,toastTimer,draft,afterClose
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 function prepare(){
-  if(!pending)pending=loadBrain().then(fn=>brain=fn).catch(()=>{pending=null})
+  if(!pending)pending=loadBrain().then(fn=>{
+    brain=fn
+    if(round?.drawing&&!round.finished)detect()
+  }).catch(()=>{
+    pending=null
+    if(round?.drawing&&!round.finished)notice('网络较慢，继续使用本地轮廓匹配')
+  })
   return pending
 }
 prepare()
@@ -152,21 +158,11 @@ function help(){
   <button class="primary full" data-act="close">知道了</button>`)
 }
 
-async function start(role,level=1){
-  if(starting)return
-  starting=true
+function start(role,level=1){
   closePanel(false)
-  if(!brain){
-    notice('正在准备画笔…')
-    if(role==='draw'){
-      try {await prepare()} finally {starting=false}
-      if(!brain){notice('模型未加载成功，请检查网络后再试');return}
-      $('#notice').classList.remove('show')
-    }else{prepare();notice('模型加载中，本题使用原版线稿')}
-  }
+  if(!brain)prepare()
   const last=round?.q.name||game?.deck.at(-1)?.name
   game={role,level,deck:makeDeck(prefs,last),index:0,good:0,streak:0,score:0,results:[]}
-  starting=false
   nextRound()
 }
 
@@ -180,6 +176,7 @@ function nextRound(){
   cleanup()
   const g=game,q=g.deck[g.index],drawing=g.role==='draw'
   const r=round={q,drawing,remaining:prefs.time*1000,choices:optionsFor(q,questions),guesses:[],hint:false,finished:false}
+  if(!drawing&&!brain)notice('模型加载中，本题使用原版线稿')
   const paths=drawing?null:brain?plan(q,brain):q.parts
   app.classList.add('in-game')
   app.innerHTML=`${decorations}<main class="game">
@@ -232,8 +229,10 @@ function detect(){
   const r=round
   if(r.finished)return
   const img=r.ink.hasInk()?pixels($('canvas')):null
-  r.guesses=img?predictions(brain(img),prefs.cats):[]
-  $('.live').textContent=r.guesses.length?'AI 猜是：'+r.guesses.join('、'):'AI 正在等你落笔…'
+  const pool=questions.filter(q=>!prefs.cats.length||prefs.cats.includes(q.category))
+  r.guesses=img?predictions(brain?brain(img):byShape(img,pool),prefs.cats):[]
+  const prefix=brain?'AI 猜是：':'轮廓匹配：'
+  $('.live').textContent=r.guesses.length?prefix+r.guesses.join('、'):brain?'AI 正在等你落笔…':'可以先画，模型加载前使用轮廓匹配'
   $('[data-act=submit]').disabled=!r.guesses.length
   $('[data-act=undo]').disabled=!r.ink.canUndo()
   $('[data-act=redo]').disabled=!r.ink.canRedo()
@@ -366,7 +365,7 @@ document.addEventListener('keydown',e=>{
 })
 document.addEventListener('click',e=>{
   const btn=e.target.closest('button[data-act]')
-  if(!btn||btn.disabled||starting)return
+  if(!btn||btn.disabled)return
   const {act,val,role}=btn.dataset
   if(!['sound','answer','submit','skip'].includes(act))sound()
   switch(act){

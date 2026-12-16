@@ -60,20 +60,37 @@ export function network(meta,weights) {
   }
 }
 
-export async function loadBrain() {
-  const controller=new AbortController()
-  const timer=setTimeout(()=>controller.abort(),12000)
-  try {
-    return await loadWeights(controller.signal)
-  } finally {clearTimeout(timer)}
+export function unpack({meta,encoded}){
+  const buf=Uint8Array.from(atob(encoded),v=>v.charCodeAt(0)).buffer
+  const weights=[]
+  let offset=0
+  for(const [out,...dims] of meta.layers) {
+    const n=dims.reduce((a,b)=>a*b)
+    const scales=new Float32Array(buf,offset,out)
+    offset+=out*4
+    const quantized=new Int8Array(buf,offset,out*n)
+    for(let i=0;i<out*n;i++)weights.push(quantized[i]*scales[Math.floor(i/n)])
+    offset+=out*n
+    weights.push(...new Float32Array(buf,offset,out))
+    offset+=out*4
+  }
+  if(offset!==buf.byteLength)throw Error('模型文件不完整')
+  return network(meta,Float32Array.from(weights).buffer)
 }
-async function loadWeights(signal) {
-  const [meta,params]=await Promise.all(['json','bin'].map(async ext=>{
-    const res=await fetch(new URL('../model/sketch.'+ext,import.meta.url),{signal})
-    if(!res.ok)throw Error('模型加载失败')
-    return ext==='json'?res.json():res.arrayBuffer()
-  }))
-  return network(meta,params)
+
+let attempts=0
+export async function loadBrain(){
+  for(let i=0;i<2;i++) {
+    let timer
+    try {
+      const id=attempts++
+      const job=id?import('../model/sketch-q8.js?retry='+id):import('../model/sketch-q8.js')
+      const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('加载超时')),18000)})
+      return unpack(await Promise.race([job,timeout]))
+    }catch(error){
+      if(i===1)throw error
+    }finally{clearTimeout(timer)}
+  }
 }
 
 // Crop transparent handwriting. Ninety percent of the model input spans the longer side.

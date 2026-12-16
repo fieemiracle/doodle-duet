@@ -118,3 +118,32 @@ export function animate(el,q,done) {
     }
   }
 }
+
+// Offline fallback during model download. Smooth the sketch, then find the closest
+// prototype by cosine similarity, allowing either orientation. Never sees the prompt.
+function soften(input){
+  const out=new Float32Array(784)
+  let norm=0
+  for(let y=1;y<27;y++)for(let x=1;x<27;x++){
+    const i=y*28+x
+    const v=4*input[i]+2*(input[i-1]+input[i+1]+input[i-28]+input[i+28])
+      +input[i-27]+input[i+27]+input[i-29]+input[i+29]
+    out[i]=v
+    norm+=v*v
+  }
+  return out.map(v=>v/Math.sqrt(norm||1))
+}
+const protos=new Map()
+export function byShape(input,bank){
+  const target=soften(input)
+  return bank.map(({name,parts})=>{
+    if(!protos.has(name))protos.set(name,soften(sketch(parts)))
+    const ref=protos.get(name)
+    let direct=0,mirror=0
+    for(let i=0;i<784;i++){
+      direct+=target[i]*ref[i]
+      mirror+=target[i]*ref[i+27-2*(i%28)]
+    }
+    return {name,score:Math.max(direct,mirror)}
+  }).sort((a,b)=>b.score-a.score)
+}

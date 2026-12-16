@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { questions, topics, matches, optionsFor } from '../src/questions.js'
 import { makeDeck, points, predictions, lengthFor, config } from '../src/rules.js'
-import { network } from '../src/brain.js'
+import { unpack } from '../src/brain.js'
+import * as model from '../model/sketch-q8.js'
 import { illustration } from '../src/painter.js'
 
 test('Drawings, clues, choices and accepted aliases', () => {
@@ -41,8 +42,8 @@ test('Bonuses, streak cap, hints and no points for incorrect answers',()=>{
 test('Bundled CNN covers the whole deck and returns a score per label',()=>{
   const meta=JSON.parse(readFileSync('model/sketch.json'))
   assert.deepEqual(meta.labels.slice().sort(),questions.map(q=>q.name).sort())
-  const buf=readFileSync('model/sketch.bin')
-  const guess=network(meta,buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength))
+  assert.deepEqual(meta,model.meta)
+  const guess=unpack(model)
   const p=new Float32Array(784)
   for(let i=0;i<784;i++){
     const r=Math.hypot(i%28-13.5,(i/28|0)-13.5)
