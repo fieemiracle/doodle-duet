@@ -1,0 +1,9 @@
+.DS_Store
+node_modules/
+samples/
+__pycache__/
+*.pt
+.env*
+*.log
+*.tmp
+.venv/

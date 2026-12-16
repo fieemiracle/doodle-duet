@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 165" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <path id="ni" d="M31 9Q20 38 3 53M20 43L18 107M62 7Q56 26 45 40M59 22L111 22L105 40M79 30V97Q79 109 62 104M53 57L40 84M101 57L113 82"/>
+    <path id="hua" d="M5 8Q55 7 109 8M31 32L31 80L83 80L83 32ZM56 33V79M31 56H83M6 36L6 104L108 104V35"/>
+    <path id="wo" d="M8 19L51 8M32 16L34 99Q34 110 15 105M6 45Q59 40 112 39M5 80L53 63M70 5Q70 69 100 103Q110 114 116 91M97 12L104 21M99 59Q85 83 56 99"/>
+    <path id="cai" d="M4 14Q39 41 30 94Q28 109 11 105M33 7L4 40M25 52L3 78M53 12H109M81 2V45M58 28H103M48 44H115M56 111L58 61H105V111L96 111M60 77H102M60 94H104"/>
+    <g id="type">
+      <use href="#ni" transform="translate(35 33) rotate(-8 54 52)"/>
+      <use href="#hua" transform="translate(171 20) rotate(4 54 52)"/>
+      <use href="#wo" transform="translate(304 22) rotate(-5 54 52)"/>
+      <use href="#cai" transform="translate(443 28) rotate(7 55 52)"/>
+    </g>
+  </defs>
+  <use href="#type" stroke="#fffefa" stroke-width="37" x="1" y="3"/>
+  <use href="#type" stroke="#27232a" stroke-width="26" x="2.5" y="6"/>
+  <use href="#type" stroke="#27232a" stroke-width="26"/>
+  <g stroke-width="16">
+    <use href="#ni" stroke="#ffcc38" transform="translate(35 33) rotate(-8 54 52)"/>
+    <use href="#hua" stroke="#71c3ff" transform="translate(171 20) rotate(4 54 52)"/>
+    <use href="#wo" stroke="#ff7973" transform="translate(304 22) rotate(-5 54 52)"/>
+    <use href="#cai" stroke="#72dbb1" stroke-width="11.5" transform="translate(443 28) rotate(7 55 52)"/>
+  </g>
+</svg>

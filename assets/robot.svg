@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 218" fill="none" stroke="#282533" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+<!-- painter's doodles -->
+<path d="M33 111C3 75 56 64 46 88C39 103 1 60 55 42" stroke="#5fa7da" stroke-width="3" stroke-dasharray="6 8"/>
+<path d="M60 56C63 35 83 49 78 56C96 49 98 71 81 70C93 82 68 91 66 74C49 89 39 66 56 65C38 54 55 43 60 56Z" fill="#fffef6" stroke-width="3.1"/>
+<circle cx="68" cy="63" r="6.7" fill="#ffce45" stroke-width="3.1"/>
+<path d="M305 144c23-20 32 7 18 8s4-21 18-10" stroke="#549dda" stroke-width="3.4"/>
+<path d="M306 22q1 17 15 20q-13 2-15 18q-3-15-15-18q12-2 15-20Z" fill="#ffda48" stroke-width="3.2"/>
+<path d="M322 74h14m-7-7v14M45 126v17m-9-9h17" stroke-width="3.3"/>
+<ellipse cx="179" cy="198" rx="123" ry="10" fill="#73b1e3" stroke="none"/>
+<!-- arm and body -->
+<path fill="#fcfcf8" d="M115 187l12-28q4-15 26-21h34q42 0 47 50l-13 7-99-2Z"/>
+<path fill="#668bec" d="M136 152l9 25 51-1 9-24 11 6-7 21 9 14-90-2 6-14-8-19Z" stroke-width="4"/>
+<path d="M206 169q13 0 23-23l26 7q-1 30-36 37" fill="#fff"/>
+<path d="M227 153l21 12M221 163l19 14" stroke-width="3.3"/>
+<!-- antenna -->
+<path d="M194 50l22-29"/>
+<circle cx="218" cy="18" r="10.5" fill="#ff756c"/>
+<path d="M214 15l2-1" stroke="#fff" stroke-width="3"/>
+<g transform="rotate(-6 166 96)">
+<rect x="73" y="77" width="26" height="46" rx="11" fill="#628cfa"/>
+<rect x="233" y="77" width="26" height="45" rx="11" fill="#628cfa"/>
+<path d="M90 88Q93 43 137 41L192 40Q236 39 241 81L242 111Q243 155 196 157H135Q88 155 89 116Z" fill="#fcfff9"/>
+<path d="M92 116q10 27 44 28h62q32 0 41-25-2 34-42 35h-65q-39-2-40-38" fill="#c9e2ff" stroke="none"/>
+<path d="M111 98Q112 68 144 68H196Q228 69 228 98Q230 130 197 131L143 132Q111 132 111 98Z" fill="#302e40"/>
+<path d="M135 99q6-21 18-2M190 97q10-20 18-1" stroke="#91f7fe" stroke-width="6.3"/>
+<path d="M161 107q10 13 20-1" stroke="#fff" stroke-width="4.2"/>
+<path d="M133 111h10m57-2h10" stroke="#ff8b91" stroke-width="7.5"/>
+<!-- tilted beret -->
+<path d="M113 32q-14-15-1-20q8-3 11 15" fill="#e95752"/>
+<path d="M80 61Q56 46 99 25Q142 5 170 20Q191 30 168 43L108 64Z" fill="#ff736b"/>
+<path d="M88 59q40-25 79-24l4 13q-42 3-78 24Z" fill="#ee5453" stroke-width="4"/>
+<path d="M88 45q6-8 18-12" stroke="#ffb8aa" stroke-width="4"/>
+</g>
+<!-- golden pencil -->
+<g transform="rotate(25 259 121)">
+<path d="M245 50h28v114l-14 32-14-32Z" fill="#ffd347"/>
+<path d="M247 62h7v96h-7Z" fill="#fff293" stroke="none"/>
+<path d="M266 62h5v96h-5Z" fill="#ff9a35" stroke="none"/>
+<path d="M245 162q5-6 10-1q5-6 9 0q4-5 9 1l-14 34Z" fill="#ffe8c7" stroke-width="3.6"/>
+<path d="M254 185h10l-5 11Z" fill="#292535"/>
+<path d="M245 53V42q0-9 9-9h10q9 0 9 9v11Z" fill="#ff8a9e"/>
+<path d="M245 51h28v11h-28Z" fill="#edf2ff" stroke-width="3.5"/>
+</g>
+<path d="M238 138c-10-9-4-21 7-16l17 7q14 6 5 16q5 11-8 13q0 11-14 7l-12-6q-12-5-5-15q3-5 10-6Z" fill="#fff"/>
+<path d="M267 145l-8-4m-1 16-7-4" stroke-width="3.4"/>
+<!-- pad -->
+<path d="M62 201l39-24 99-1 73 22-148 7Z" fill="#fffdf7" stroke-width="4"/>
+<path d="M132 192q27-9 33-2t23 0q-3 5 21 2" stroke-width="3.2"/>
+<path d="M98 190q-15-1-13-15 0-17 22-20 13-4 28 8 8 7 3 19-3 7-12 6-7 7-15 2-5 5-13 0Z" fill="white"/>
+<path d="M99 189l-1-10m13 10v-9m15 7v-9" stroke-width="3.6"/>
+<path d="M76 108l-13-7m11 20-13 2M225 31l9-11m1 19 12-3" stroke-width="3.9"/>
+</svg>
