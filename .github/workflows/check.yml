@@ -1,0 +1,22 @@
+name: Game checks
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run offline tests
+        run: npm test
+      - name: Verify public quota and CORS without calling Kimi
+        run: node tests/live.mjs

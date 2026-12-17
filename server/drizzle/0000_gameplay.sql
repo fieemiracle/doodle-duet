@@ -1,0 +1,4 @@
+CREATE TABLE daily_usage (
+  day INTEGER PRIMARY KEY,
+  used INTEGER NOT NULL CHECK(used BETWEEN 0 AND 5)
+);
