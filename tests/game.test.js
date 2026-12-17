@@ -1,13 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { questions, topics, matches, optionsFor } from '../src/questions.js'
+import { questions, topics, matches } from '../src/questions.js'
 import { makeDeck, points, predictions, lengthFor, config } from '../src/rules.js'
 import { unpack } from '../src/brain.js'
 import * as model from '../model/sketch-q8.js'
 import { illustration } from '../src/painter.js'
 
-test('Drawings, clues, choices and accepted aliases', () => {
+test('Drawings, clues and accepted aliases', () => {
   assert.equal(questions.length,new Set(questions.map(q=>q.name)).size)
   for (const q of questions) {
     assert.ok(topics.includes(q.category) && q.parts.length>0 && q.hint)
@@ -16,9 +16,7 @@ test('Drawings, clues, choices and accepted aliases', () => {
       assert.doesNotMatch(path,/undefined|NaN|"/)
       assert.match(fill,/^(none|#[0-9a-fA-F]{6})$/)
     }
-    const choices=optionsFor(q,questions)
-    assert.equal(new Set(choices).size,4)
-    assert.equal(choices.filter(c=>matches(q,c)).length,1)
+    assert.ok(matches(q,q.name))
     for(const a of q.aliases)assert.ok(matches(q,' '+a.toUpperCase()+'！'))
     const svg=illustration(q,q.parts,true)
     assert.doesNotMatch(svg,/ fill="#/)

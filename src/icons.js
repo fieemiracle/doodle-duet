@@ -20,8 +20,6 @@ const icons={
  pen:'<path d="m3 21 1-6L17 2l5 5-13 13Zm11-16 5 5M4 15l5 5"/>',
  bold:'<path d="M4 15 16 3l5 5L9 20H4Z" fill="currentColor"/><path d="m4 20-2 2m9-14 5 5" stroke-width="3"/>',
  eraser:'<path d="M8 21 2 15l12-12 8 8-10 10Zm-1-11 8 8m-3 3h10"/>',
- keyboard:'<rect x="1.5" y="5" width="21" height="14" rx="3"/><path d="M6 10h.1m4 0h.1m4 0h.1m4 0h.1M8 15h8"/>',
- grid:'<path d="M3 3h7v7H3Zm11 0h7v7h-7ZM3 14h7v7H3Zm11 0h7v7h-7Z"/>',
  pause:'<path d="M8 5v14m8-14v14" stroke-width="4"/>',
  play:'<path d="m6 4 13 8-13 8Z" fill="currentColor"/>'
 }

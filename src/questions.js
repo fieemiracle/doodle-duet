@@ -15,8 +15,3 @@ export function shuffle(arr) {
   }
   return pile
 }
-
-export function optionsFor(q,pool) {
-  const others=shuffle(pool.filter(item=>item.category===q.category && item!==q))
-  return shuffle([q,...others.slice(0,3)].map(item=>item.name))
-}
