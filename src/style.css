@@ -262,3 +262,11 @@ button.plain[data-act=cancelRequest]{margin-top:0;text-decoration:underline;text
  #answer{grid-template-columns:1fr}
  .verdict{gap:9px}
 }
+
+.trial-note{font-size:14px;line-height:1.6;font-weight:600;margin:17px auto 0;gap:12px;color:#524a55}
+.trial-note span+span{color:#234f7e;text-decoration:underline;text-underline-offset:3px}
+.home:has(.trial-note){padding-bottom:clamp(15px,4vh,50px)}
+@media(max-height:740px){
+ .trial-note{margin-top:11px}
+ .home:has(.trial-note){padding-bottom:12px}
+}

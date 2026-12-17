@@ -5,7 +5,7 @@ import {attachInk} from './ink.js'
 import {plan,illustration,animate,byShape} from './painter.js'
 import {loadBrain,pixels} from './brain.js'
 import {prepareSketch} from './ai/vision.js'
-import {requestAI,localKimi,loadAccount,signIn,errorText} from './ai/cloud.js'
+import {requestAI,localKimi,loadAccount,signIn,errorText,hasTrial,trialBalance} from './ai/cloud.js?v=3'
 
 const $=sel=>document.querySelector(sel)
 const app=$('#app'), modal=$('#panel')
@@ -71,7 +71,52 @@ const settings=()=>[
   ['topics','题目范围',provider&&customTopic?'自定主题':topicName(prefs.cats)],
   ['time','每题时长',timeName(prefs.time)]
 ].map(([id,label,value])=>`<button data-act="${id}">${icon(id,32)}<span><small>${label}</small><b>${value}</b></span>${icon('down',19)}</button>`).join('')
-let provider=null, customTopic='', recent=[]
+let provider=hasTrial?'trial':null, customTopic='', recent=[]
+let balance, balanceVersion=0, balanceDay
+const today=()=>Math.floor((Date.now()+28800000)/86400000)
+const exhausted=()=>provider==='trial'&&balanceDay===today()&&balance===0
+
+function trialLabel(){
+  if(exhausted())return '今日全站体验已用完'
+  if(balance===null)return '免费服务暂时无法连接'
+  if(balanceDay!==today())return '全站每天免费体验 5 次'
+  return '今日全站剩余 '+balance+' / 5 次'
+}
+function setBalance(left){
+  balanceVersion++
+  balance=left
+  balanceDay=today()
+  const label=$('#trial-count')
+  if(label)label.textContent=trialLabel()
+}
+async function refreshBalance(){
+  if(provider!=='trial')return
+  const version=++balanceVersion
+  const left=await trialBalance()
+  if(version===balanceVersion&&provider==='trial')setBalance(left)
+}
+function trialPanel(){
+  // If a drawing just failed, keep it and its time budget during the choice.
+  const r=round
+  const holdDrawing=r?.free&&!r.busy&&!r.paused&&!r.finished&&!r.review
+  if(holdDrawing){
+    tick()
+    if(r.finished)return
+    r.ink.flush()
+    clearInterval(r.clock)
+    r.paused=true
+  }
+  const empty=exhausted()
+  panel(empty?'今天的免费次数用完啦':'Kimi 免费体验',`
+    <p>${empty?'北京时间零点自动恢复。':trialLabel()+'。'}全站每天共享 5 次，出题、识图或语义判分各用 1 次。标准答案和别名在本机核对。请求发出后取消或失败也可能扣次。</p>
+    <p>按玩法，主题、近期题名、提交的线稿、先前猜错的词或需判分的文字会发给 Kimi。</p>
+    <div class="privacy"><b>使用自己的 Puter 账户</b><p>连接后可继续用大模型，将使用你自己的额度，可能需要付费。${holdDrawing?'当前画作会保留，切换后请再次提交。':''}</p></div>
+    <p class="connection-error" role="status"></p>
+    <button class="primary full" data-act="loadPuter">连接 Puter</button>
+    <button class="plain full" data-act="classic">${game?'结束本局，':''}玩经典题库</button>`,
+    holdDrawing?resumeClock:undefined)
+}
+
 let localAvailable=false
 localKimi().then(ok=>{
   localAvailable=ok
@@ -84,15 +129,29 @@ function aiSwitch(){
     </div>`
 }
 function switchTo(next){
-  closePanel(false)
-  if(provider==='puter'&&!next){location.reload();return}
+  const resumeGame=game&&provider==='trial'&&next==='puter'
   provider=next
+  closePanel(!!resumeGame)
+  if(resumeGame){
+    if($('.loading')){
+      $('.loading h2').textContent='已切换到你的 Puter 账户'
+      $('.loading p').textContent='继续本局将使用你的账户额度。'
+      $('.loading [data-act=cloud]').hidden=true
+      const retry=$('.loading [data-act=retry]')
+      retry.textContent='继续本局'
+      retry.hidden=false
+    }else notice('已切换到自己的 Puter 账户，请重新提交')
+    return
+  }
   home()
 }
 function connectPanel(){
+  if(hasTrial&&!provider)return switchTo('trial')
+  if(provider==='trial')return trialPanel()
   if(provider){
     panel('大模型已开启',`<p>本页通过 ${provider==='kimi'?'本机服务':'Puter'} 连接 Kimi K3.1 Pro。每次出题、看图或语义判分都可能使用账户额度。</p>
-    <p>切回经典题库，后续画作只在本机识别。</p><button class="primary full" data-act="classic">切回经典题库</button>`)
+    <p>切回经典题库，后续画作只在本机识别。</p>
+    ${hasTrial?'<button class="plain full" data-act="trial">切回全站免费体验</button>':''}<button class="primary full" data-act="classic">切回经典题库</button>`)
     return
   }
   panel('大模型自由玩',`<div class="guide">
@@ -158,8 +217,11 @@ function home(){
         ${role('draw','cat','我画 AI 猜',provider?'随手画，让大模型猜':'按题作画，考考 AI')}
       </section>
       <section class="settings" aria-label="游戏设置">${settings()}</section>
+      ${provider==='trial'?`<button class="trial-note" data-act="cloud"><span id="trial-count" aria-live="polite">${trialLabel()}</span><span>额度说明</span></button>`:
+        provider==='puter'?'<button class="trial-note" data-act="cloud">正在使用自己的 Puter 额度</button>':''}
     </main>`
   scrollTo(0,0)
+  refreshBalance()
 }
 function role(id,img,title,desc){
   return `<button data-act="${id}" class="role ${id}"><img draggable="false" src="./assets/${img}.svg" alt="">
@@ -222,7 +284,7 @@ function help(){
   <h3>我画 AI 猜</h3><p>经典题库按题作画，抬笔就会更新猜测。大模型模式可随意画，点「让 AI 猜」才会提交本次画布。由你确认它猜得对不对，也能再添几笔。</p>
   <h3>揭晓和计分</h3><p>答对、答错、跳过或超时都会上色。答对得 100 分，连对每次多得 10 分，最高加 50 分。使用提示少得 30 分。倒计时模式每剩 1 秒再加 2 分。</p>
   <p>闯关模式共有 5 关，每关 5 题。经典题库和大模型按角色分别保存进度。计分模式共 10 题，倒计时模式共 5 题。</p>
-  <small>经典题库在本机运行。大模型会联网，可能使用你的账户额度。两种模式的战绩都保存在本机。</small></div>
+  <small>经典题库在本机运行。大模型会联网，提交的画作和需判分的答案会发送给模型服务方。${hasTrial?'全站每日共享 5 次免费调用，切换到 Puter 才使用个人额度。':'本机 Kimi 或 Puter 会使用相应账户额度。'}战绩保存在本机。</small></div>
   <button class="primary full" data-act="close">知道了</button>`)
 }
 
@@ -237,6 +299,7 @@ function start(role,level=1){
 
 const progressKey=role=>provider?'cloud_'+role:role
 function selectRole(role){
+  if(exhausted())return trialPanel()
   const unlocked=levels[progressKey(role)]
   if(prefs.mode!==0||unlocked===1)return start(role)
   panel('选择关卡',`<div class="chips stages">${targets.map((n,i)=>`<button data-act="level" data-role="${role}" data-val="${i+1}" ${i>=unlocked?'disabled':''}>第 ${i+1} 关<small>答对 ${n} 题</small></button>`).join('')}</div>`)
@@ -251,7 +314,7 @@ async function ask(r,input){
     timer=setTimeout(()=>{reject(Error('timeout'));controller.abort()},90000)
   })
   try{
-    return await Promise.race([requestAI(provider,input,controller.signal),interrupted])
+    return await Promise.race([requestAI(provider,input,controller.signal,setBalance),interrupted])
   }finally{
     clearTimeout(timer)
     if(r.request===controller)r.request=null
@@ -262,15 +325,17 @@ async function nextRound(){
   const g=game,drawing=g.role==='draw'
   const free=!!provider&&drawing
   const r=round={drawing,free,remaining:prefs.time*1000,guesses:[],rejected:[],hint:false,finished:false}
-  if(provider&&!drawing){
+  if(exhausted()||provider&&!drawing){
     r.busy=true
     app.classList.add('in-game')
     app.innerHTML=`${decorations}<main class="summary-page loading">
       <img src="./assets/robot.svg" alt=""><h2>AI 正在构思新题…</h2>
       <p role="status">出题可能需要几十秒，画好后才开始计时</p><div class="loader"></div>
       <button class="primary full" data-act="retry" hidden>重新出题</button>
+      <button class="plain full" data-act="cloud" hidden>使用自己的额度或玩经典题库</button>
       <button class="plain full" data-act="home">返回首页</button></main>`
     try{
+      if(exhausted())throw Error('daily')
       const next=await ask(r,{kind:'question',topics:customTopic?[customTopic]:prefs.cats,avoid:recent,level:g.level})
       if(round!==r)return
       if([next.name,...next.aliases].some(name=>next.category.includes(name)))next.category='猜画'
@@ -279,10 +344,17 @@ async function nextRound(){
       r.busy=false
     }catch(e){
       if(round!==r)return
-      $('.loading h2').textContent='这张画没准备好'
-      $('.loading p').textContent=errorText(e)
+      const empty=exhausted()
+      $('.loading h2').textContent=empty?'免费体验已用完':'这张画没准备好'
+      $('.loading p').textContent=empty?errorText(Error('daily')):
+        provider==='trial'&&e instanceof TypeError?'这次没能连上免费服务。可稍后重试，或切换玩法。':errorText(e)
       $('.loader').remove()
-      $('[data-act=retry]').hidden=false
+      $('[data-act=retry]').hidden=empty
+      if(provider==='trial'){
+        const alt=$('.loading [data-act=cloud]')
+        alt.hidden=false
+        if(empty)alt.className='primary full'
+      }
       return
     }
   }
@@ -332,6 +404,10 @@ function answerControls(value=''){
     const str=input.value.trim()
     if(!str){input.focus();return}
     if(!provider||matches(r.q,str))finish('answer',str)
+    else if(exhausted()){
+      finish('answer',str)
+      notice('免费次数已用完，本题按答案和别名判分')
+    }
     else judgeAnswer(str)
   }
   if(matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true})
@@ -375,6 +451,14 @@ async function judgeAnswer(str){
     finish('answer',str,verdict.correct)
   }catch(e){
     if(r!==round)return
+    if(e.message==='daily'){
+      r.busy=false
+      $('.page').inert=false
+      $('#board-foot').inert=false
+      finish('answer',str)
+      notice('免费次数已用完，本题按答案和别名判分')
+      return
+    }
     answerControls(str)
     unfreeze(r)
     if(e.message!=='cancelled')notice(errorText(e))
@@ -405,7 +489,10 @@ async function guessFreely(){
     drawControls(r)
     unfreeze(r)
     detect()
-    if(e.message!=='cancelled')$('.live').textContent=errorText(e)+' 画作已保留。'
+    if(e.message!=='cancelled'){
+      $('.live').textContent=errorText(e)+' 画作已保留。'
+      if(provider==='trial'&&!modal.open)trialPanel()
+    }
   }
 }
 function revise(){
@@ -562,6 +649,7 @@ function summary(){
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&round&&!modal.open)pause('pause')
+  if(!document.hidden&&!game&&!modal.open)refreshBalance()
 })
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&round&&!modal.open&&!round.finished){e.preventDefault();pause('pause')}
@@ -577,6 +665,7 @@ document.addEventListener('click',e=>{
     case 'close':closePanel();break
     case 'home':closePanel(false);home();break
     case 'cloud':connectPanel();break
+    case 'trial':switchTo('trial');break
     case 'classic':if(provider)switchTo(null);break
     case 'loadPuter':connectAccount(btn,false);break
     case 'signin':connectAccount(btn,true);break

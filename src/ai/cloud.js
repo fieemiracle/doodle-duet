@@ -1,7 +1,23 @@
+import {gameOrigin, trialOrigin} from './trial.js'
 import {requestFor} from './prompts.js'
 import {parseQuestion,parseGuess,parseJudgment} from './schema.js'
 const validators={question:parseQuestion,guess:parseGuess,judge:parseJudgment}
 let ready
+export const hasTrial=location.origin===gameOrigin
+export async function trialBalance(){
+  const controller=new AbortController()
+  const timer=setTimeout(()=>controller.abort(),8000)
+  try{
+    const res=await fetch(trialOrigin+'/api/status',{
+      credentials:'omit',redirect:'error',cache:'no-store',signal:controller.signal
+    })
+    if(!res.ok)return null
+    const data=await res.json()
+    const n=data.remaining
+    return data.kimi&&Number.isInteger(n)&&n>=0&&n<=5?n:null
+  }catch{return null}
+  finally{clearTimeout(timer)}
+}
 export const onLocal=['127.0.0.1','localhost'].includes(location.hostname)
 export async function localKimi(){
   if(!onLocal)return false
@@ -33,11 +49,16 @@ export async function signIn(){
   if(!auth.isSignedIn())throw Error('signin')
 }
 
-export async function requestAI(provider,input,signal){
+export async function requestAI(provider,input,signal,onBalance){
   let raw
-  if(provider==='kimi'){
-    const res=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json','X-Doodle':'sketch'},
-      body:JSON.stringify(input),redirect:'error',signal})
+  if(provider==='kimi'||provider==='trial'){
+    const trial=provider==='trial'
+    const res=await fetch((trial?trialOrigin:'')+'/api/ai',{
+      method:'POST',headers:{'Content-Type':'application/json','X-Doodle':'sketch'},
+      body:JSON.stringify(input),credentials:'omit',redirect:'error',signal
+    })
+    const left=res.headers.get('X-Doodle-Remaining')
+    if(trial&&left!==null&&/^[0-5]$/.test(left))onBalance?.(Number(left))
     raw=await res.json()
     if(!res.ok)throw Error(raw.error||'unavailable')
   }else if(provider==='puter'){
@@ -62,6 +83,8 @@ export async function requestAI(provider,input,signal){
 
 export function errorText(err){
   const messages={
+    daily:'今日全站 5 次免费体验已用完，北京时间零点恢复。',
+    invalid:'内容无法识别，请调整后再试。',size:'画作过大，请尝试简化线条。',
     signin:'请重新登录 Puter 后再试。',sdk:'没能连接 Puter，请检查网络。',missing:'当前服务未配置大模型。',
     busy:'请求较频繁，请稍后再试。',length:'模型输出不完整，请再试一次。',format:'这次没收到可用的画稿或答案，请重试。',
     'provider-401':'模型服务认证失败，请检查账户。','provider-429':'模型服务暂时繁忙或额度不足。',
